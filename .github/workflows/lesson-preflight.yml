@@ -1,0 +1,34 @@
+name: Lesson preflight
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lessons/**"
+      - "automation/**"
+      - ".github/workflows/lesson-preflight.yml"
+  pull_request:
+    paths:
+      - "lessons/**"
+      - "automation/**"
+      - ".github/workflows/lesson-preflight.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: Check lesson package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Run lesson preflight
+        run: python automation/lesson_preflight.py
