@@ -23,7 +23,9 @@ An original, story-led science education project. **Initial focus: Chemistry for
 - `production-system/`: workflow, visual rules and quality standards
 - `curriculum/`: topic maps by class; board alignment is pending confirmation
 - `lesson-templates/`: reusable scripts and storyboards
+- `lessons/`: pilot lesson briefs, scripts and visual plans
 - `assets/`: asset catalogue and licensing notes
+- `useful-resources/`: curated production tools and workflow links
 
 ## Principles
 - Create original characters, stories, scripts and visual identity.
@@ -33,4 +35,4 @@ An original, story-led science education project. **Initial focus: Chemistry for
 - Verify current tool access, regional availability and credit limits before production.
 
 ## Current status
-Project foundation created. First pilot lesson and board-specific curriculum mapping are pending.
+Project foundation, CBSE curriculum mapping and first pilot lesson planning are underway. Production tools are documented as recommendations; they are not necessarily installed or integrated.
