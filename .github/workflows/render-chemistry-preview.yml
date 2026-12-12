@@ -1,4 +1,4 @@
-name: Render chemistry animation preview
+name: Render bilingual chemistry lesson preview
 
 on:
   push:
@@ -23,7 +23,7 @@ jobs:
   render:
     if: ${{ github.event_name == 'push' || inputs.confirm_render == true }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - name: Check out Storywise repository
         uses: actions/checkout@v4
@@ -41,29 +41,41 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements-render.txt
-      - name: Render silent pilot preview
-        run: |
-          manim -ql --media_dir build/media automation/manim_mixtures_preview.py MixturesPreview
       - name: Build separate English and Hindi narration previews
         run: |
           python automation/build_narration.py --input lessons/class-09/mixtures-separation/narration/en-scenes.json --output build/narration/en
           python automation/build_narration.py --input lessons/class-09/mixtures-separation/narration/hi-scenes.json --output build/narration/hi
-      - name: Verify video and narration outputs
+      - name: Render English visuals to narration timing
+        env:
+          STORYWISE_LANG: en
         run: |
-          test -s build/media/videos/manim_mixtures_preview/480p15/MixturesPreview.mp4
-          test -s build/narration/en/narration.wav
-          test -s build/narration/en/captions.srt
-          test -s build/narration/hi/narration.wav
-          test -s build/narration/hi/captions.srt
-          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 build/media/videos/manim_mixtures_preview/480p15/MixturesPreview.mp4
-          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 build/narration/en/narration.wav
-          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 build/narration/hi/narration.wav
-      - name: Upload animation and bilingual narration previews
+          manim -ql --media_dir build/media/en automation/manim_mixtures_preview.py MixturesPreview
+      - name: Render Hindi visuals to narration timing
+        env:
+          STORYWISE_LANG: hi
+        run: |
+          manim -ql --media_dir build/media/hi automation/manim_mixtures_preview.py MixturesPreview
+      - name: Combine each visual track with its narration and captions
+        run: |
+          ffmpeg -y -i build/media/en/videos/manim_mixtures_preview/480p15/MixturesPreview.mp4 -i build/narration/en/narration.wav -i build/narration/en/captions.srt -map 0:v:0 -map 1:a:0 -map 2:0 -c:v copy -c:a aac -b:a 160k -c:s mov_text -shortest build/storywise-chemistry-en.mp4
+          ffmpeg -y -i build/media/hi/videos/manim_mixtures_preview/480p15/MixturesPreview.mp4 -i build/narration/hi/narration.wav -i build/narration/hi/captions.srt -map 0:v:0 -map 1:a:0 -map 2:0 -c:v copy -c:a aac -b:a 160k -c:s mov_text -shortest build/storywise-chemistry-hi.mp4
+      - name: Verify finished preview files
+        run: |
+          test -s build/storywise-chemistry-en.mp4
+          test -s build/storywise-chemistry-hi.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 build/storywise-chemistry-en.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 build/storywise-chemistry-hi.mp4
+          ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 build/storywise-chemistry-en.mp4
+          ffprobe -v error -select_streams s -show_entries stream=codec_name -of csv=p=0 build/storywise-chemistry-en.mp4
+          ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 build/storywise-chemistry-hi.mp4
+          ffprobe -v error -select_streams s -show_entries stream=codec_name -of csv=p=0 build/storywise-chemistry-hi.mp4
+      - name: Upload separate Hindi and English lesson previews
         uses: actions/upload-artifact@v4
         with:
-          name: storywise-chemistry-bilingual-preview
+          name: storywise-chemistry-hindi-english-videos
           path: |
-            build/media/videos/manim_mixtures_preview/480p15/MixturesPreview.mp4
+            build/storywise-chemistry-en.mp4
+            build/storywise-chemistry-hi.mp4
             build/narration/
           if-no-files-found: error
           retention-days: 14
