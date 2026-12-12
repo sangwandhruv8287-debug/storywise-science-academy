@@ -1,0 +1,50 @@
+name: Render chemistry animation preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_render:
+        description: "Confirm a keyless GitHub-hosted render (no paid API calls)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    if: ${{ inputs.confirm_render == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out Storywise repository
+        uses: actions/checkout@v4
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev pkg-config python3-dev build-essential
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-render.txt
+      - name: Install Manim
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-render.txt
+      - name: Render silent pilot preview
+        run: |
+          manim -ql --media_dir build/media automation/manim_mixtures_preview.py MixturesPreview
+      - name: Verify MP4 was produced
+        run: |
+          test -s build/media/videos/manim_mixtures_preview/480p15/MixturesPreview.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 build/media/videos/manim_mixtures_preview/480p15/MixturesPreview.mp4
+      - name: Upload preview video
+        uses: actions/upload-artifact@v4
+        with:
+          name: storywise-chemistry-manim-preview
+          path: build/media/videos/manim_mixtures_preview/480p15/MixturesPreview.mp4
+          if-no-files-found: error
+          retention-days: 14
