@@ -52,7 +52,6 @@ This is an honest integration boundary, not a claim that the whole video can alr
 
 Open the repository's **Actions** tab and run **Lesson preflight** using **Run workflow**, or push a lesson change. It uses GitHub-hosted runners and requires no local Android setup.
 
-
 ## Optional Gemini API lesson review
 
 A separate, manual-only workflow is available at:
@@ -60,14 +59,20 @@ A separate, manual-only workflow is available at:
 
 It uses the repository Actions secret `GEMINI_API_KEY` and the Gemini Developer API to produce an advisory review report for a lesson. It does not modify lesson files or publish anything.
 
-Safety controls:
+Safety and quality controls:
 - The workflow is started manually; it does not run on every push.
 - The confirmation input defaults to **false**. The job runs only when the user explicitly checks the API-call confirmation.
-- It makes one text-generation request, caps lesson input at 24,000 characters and requested output at 1,200 tokens, and does not enable search grounding.
+- It makes one text-generation request, caps lesson input at 24,000 characters and requested output at 1,800 tokens, and does not enable search grounding.
+- The script rejects responses that are not complete (`finishReason` must be `STOP`) or are shorter than 500 characters. An incomplete response fails the job instead of being presented as a completed review.
 - The report is uploaded as a GitHub Actions artifact for 14 days.
 - The API key is passed through the Actions secret environment and is never written to the repository or printed.
-- A token cap and manual confirmation reduce risk but do not guarantee zero charges. Free-tier availability, rate limits, model access, and billing depend on the Google API project. Review Google's current [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) before running it.
+- Manual confirmation and output limits reduce risk but do not guarantee zero charges. Free-tier availability, rate limits, model access, and billing depend on the Google API project. Review Google's current [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) before running it.
 
 To use it: open **Actions → Gemini lesson review → Run workflow**, keep the default lesson folder or enter another lesson folder, and explicitly confirm the API call. If confirmation is left false, no Gemini request is made.
 
 The AI review is not proof of scientific accuracy. A qualified teacher or subject expert must verify the lesson before publication.
+
+## Pilot lesson production files
+
+- `lessons/class-09/mixtures-separation/scientific-qa-notes.md` — editorial science checks and pre-publication sign-off.
+- `lessons/class-09/mixtures-separation/google-flow-scene-prompts.md` — nine scene-by-scene prompts for user-operated Google Flow generation.
