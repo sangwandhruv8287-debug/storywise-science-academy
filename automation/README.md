@@ -51,3 +51,23 @@ This is an honest integration boundary, not a claim that the whole video can alr
 ## Running the preflight
 
 Open the repository's **Actions** tab and run **Lesson preflight** using **Run workflow**, or push a lesson change. It uses GitHub-hosted runners and requires no local Android setup.
+
+
+## Optional Gemini API lesson review
+
+A separate, manual-only workflow is available at:
+`.github/workflows/gemini-lesson-review.yml`.
+
+It uses the repository Actions secret `GEMINI_API_KEY` and the Gemini Developer API to produce an advisory review report for a lesson. It does not modify lesson files or publish anything.
+
+Safety controls:
+- The workflow is started manually; it does not run on every push.
+- The confirmation input defaults to **false**. The job runs only when the user explicitly checks the API-call confirmation.
+- It makes one text-generation request, caps lesson input at 24,000 characters and requested output at 1,200 tokens, and does not enable search grounding.
+- The report is uploaded as a GitHub Actions artifact for 14 days.
+- The API key is passed through the Actions secret environment and is never written to the repository or printed.
+- A token cap and manual confirmation reduce risk but do not guarantee zero charges. Free-tier availability, rate limits, model access, and billing depend on the Google API project. Review Google's current [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) before running it.
+
+To use it: open **Actions → Gemini lesson review → Run workflow**, keep the default lesson folder or enter another lesson folder, and explicitly confirm the API call. If confirmation is left false, no Gemini request is made.
+
+The AI review is not proof of scientific accuracy. A qualified teacher or subject expert must verify the lesson before publication.
