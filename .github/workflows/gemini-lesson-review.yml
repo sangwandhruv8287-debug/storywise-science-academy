@@ -1,0 +1,46 @@
+name: Gemini lesson review
+
+on:
+  workflow_dispatch:
+    inputs:
+      lesson_folder:
+        description: "Lesson folder path (must contain lesson-brief.md and master-script.md)"
+        required: true
+        type: string
+        default: "lessons/class-09/mixtures-separation"
+      confirm_api_call:
+        description: "I understand this sends lesson text to Gemini and may use API quota or incur charges"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    if: \${{ inputs.confirm_api_call == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run one Gemini review
+        env:
+          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-3.8-flash
+        run: python automation/gemini_lesson_review.py "\${{ inputs.lesson_folder }}"
+
+      - name: Upload review report
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-lesson-review
+          path: gemini-review-report.md
+          if-no-files-found: error
+          retention-days: 14
