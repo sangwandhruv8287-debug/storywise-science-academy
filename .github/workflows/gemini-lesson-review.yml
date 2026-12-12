@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   review:
-    if: \${{ inputs.confirm_api_call == true }}
+    if: ${{ inputs.confirm_api_call == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -33,9 +33,10 @@ jobs:
 
       - name: Run one Gemini review
         env:
-          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-3.8-flash
-        run: python automation/gemini_lesson_review.py "\${{ inputs.lesson_folder }}"
+          LESSON_FOLDER: ${{ inputs.lesson_folder }}
+        run: python automation/gemini_lesson_review.py "$LESSON_FOLDER"
 
       - name: Upload review report
         uses: actions/upload-artifact@v4
