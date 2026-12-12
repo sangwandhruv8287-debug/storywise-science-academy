@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - "automation/manim_mixtures_preview.py"
+      - "automation/build_narration.py"
+      - "lessons/class-09/mixtures-separation/narration/**"
       - "requirements-render.txt"
       - ".github/workflows/render-chemistry-preview.yml"
   workflow_dispatch:
@@ -28,7 +30,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev pkg-config python3-dev build-essential
+          sudo apt-get install -y ffmpeg espeak-ng libcairo2-dev libpango1.0-dev pkg-config python3-dev build-essential
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -42,14 +44,26 @@ jobs:
       - name: Render silent pilot preview
         run: |
           manim -ql --media_dir build/media automation/manim_mixtures_preview.py MixturesPreview
-      - name: Verify MP4 was produced
+      - name: Build separate English and Hindi narration previews
+        run: |
+          python automation/build_narration.py --input lessons/class-09/mixtures-separation/narration/en-scenes.json --output build/narration/en
+          python automation/build_narration.py --input lessons/class-09/mixtures-separation/narration/hi-scenes.json --output build/narration/hi
+      - name: Verify video and narration outputs
         run: |
           test -s build/media/videos/manim_mixtures_preview/480p15/MixturesPreview.mp4
+          test -s build/narration/en/narration.wav
+          test -s build/narration/en/captions.srt
+          test -s build/narration/hi/narration.wav
+          test -s build/narration/hi/captions.srt
           ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 build/media/videos/manim_mixtures_preview/480p15/MixturesPreview.mp4
-      - name: Upload preview video
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 build/narration/en/narration.wav
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 build/narration/hi/narration.wav
+      - name: Upload animation and bilingual narration previews
         uses: actions/upload-artifact@v4
         with:
-          name: storywise-chemistry-manim-preview
-          path: build/media/videos/manim_mixtures_preview/480p15/MixturesPreview.mp4
+          name: storywise-chemistry-bilingual-preview
+          path: |
+            build/media/videos/manim_mixtures_preview/480p15/MixturesPreview.mp4
+            build/narration/
           if-no-files-found: error
           retention-days: 14
