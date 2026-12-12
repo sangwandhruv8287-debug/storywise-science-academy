@@ -1,0 +1,52 @@
+{
+  "language": "en",
+  "voice": "en-us",
+  "speed": 145,
+  "scenes": [
+    {
+      "id": "01",
+      "caption": "Muddy water, salt water, milk and coloured ink are all mixtures. But can one filter separate all of them? Let's investigate!",
+      "text": "Muddy water, salt water, milk and coloured ink are all mixtures. But can one filter separate all of them? Let's investigate!"
+    },
+    {
+      "id": "02",
+      "caption": "Many mud particles do not dissolve in water. They remain dispersed for a while, and some can settle. Filter paper can trap many of these larger particles.",
+      "text": "Many mud particles do not dissolve in water. They remain dispersed for a while, and some can settle. Filter paper can trap many of these larger particles."
+    },
+    {
+      "id": "03",
+      "caption": "Now filter salt water. The salt does not stay on the filter paper because it has dissolved in the water. Salt water is a solution, a mixture that is uniform throughout.",
+      "text": "Now filter salt water. The salt does not stay on the filter paper because it has dissolved in the water. Salt water is a solution, a mixture that is uniform throughout."
+    },
+    {
+      "id": "04",
+      "caption": "If we want the salt, evaporation can leave it behind. If we also want to collect the water, distillation cools the vapour back into liquid. The method depends on what we want to recover.",
+      "text": "If we want the salt, evaporation can leave it behind. If we also want to collect the water, distillation cools the vapour back into liquid. The method depends on what we want to recover."
+    },
+    {
+      "id": "05",
+      "caption": "Milk is an emulsion type of colloid. Tiny droplets are dispersed through a liquid. They do not settle easily. Colloids can scatter light, making the path of a beam visible. This is called the Tyndall effect.",
+      "text": "Milk is an emulsion type of colloid. Tiny droplets are dispersed through a liquid. They do not settle easily. Colloids can scatter light, making the path of a beam visible. This is called the Tyndall effect."
+    },
+    {
+      "id": "06",
+      "caption": "Ink may contain more than one dye. In paper chromatography, a solvent travels up the paper. Different dyes move differently, so they can form separate bands. The result depends on the ink and solvent.",
+      "text": "Ink may contain more than one dye. In paper chromatography, a solvent travels up the paper. Different dyes move differently, so they can form separate bands. The result depends on the ink and solvent."
+    },
+    {
+      "id": "07",
+      "caption": "Choose a method by looking at the mixture and your goal. Filtration can remove an insoluble solid. Evaporation can recover a suitable dissolved solid. Distillation can recover the solvent. Chromatography can separate dyes.",
+      "text": "Choose a method by looking at the mixture and your goal. Filtration can remove an insoluble solid. Evaporation can recover a suitable dissolved solid. Distillation can recover the solvent. Chromatography can separate dyes."
+    },
+    {
+      "id": "08",
+      "caption": "Your turn! If you want only the salt from salt water, which method would you choose? What if you want the water back too? Pause and think. The answers are evaporation for salt, and distillation when you also want the water.",
+      "text": "Your turn! If you want only the salt from salt water, which method would you choose? What if you want the water back too? Pause and think. The answers are evaporation for salt, and distillation when you also want the water."
+    },
+    {
+      "id": "09",
+      "caption": "Every mixture is different, so the best way to separate it can be different too. Before choosing a method, ask: what is in the mixture, and what do we want to separate?",
+      "text": "Every mixture is different, so the best way to separate it can be different too. Before choosing a method, ask: what is in the mixture, and what do we want to separate?"
+    }
+  ]
+}
