@@ -1,6 +1,11 @@
 name: Render chemistry animation preview
 
 on:
+  push:
+    paths:
+      - "automation/manim_mixtures_preview.py"
+      - "requirements-render.txt"
+      - ".github/workflows/render-chemistry-preview.yml"
   workflow_dispatch:
     inputs:
       confirm_render:
@@ -14,7 +19,7 @@ permissions:
 
 jobs:
   render:
-    if: ${{ inputs.confirm_render == true }}
+    if: ${{ github.event_name == 'push' || inputs.confirm_render == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
