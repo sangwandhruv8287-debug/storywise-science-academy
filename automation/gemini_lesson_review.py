@@ -15,7 +15,8 @@ from pathlib import Path
 
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 MAX_INPUT_CHARS = 24000
-MAX_OUTPUT_TOKENS = 1200
+MAX_OUTPUT_TOKENS = 1800
+MIN_REPORT_CHARS = 500
 
 
 def main() -> int:
@@ -53,7 +54,7 @@ def main() -> int:
     prompt = """You are a cautious educational science script reviewer for a CBSE-aligned
 school science video. Review the supplied lesson brief and master script.
 
-Return a concise Markdown report with:
+Write a useful Markdown report of at least 500 characters. Include all six sections:
 1. Overall readiness (Ready / Revise / Needs subject-expert review).
 2. Scientific claims that need checking, with exact short quotations or scene references.
 3. Potential misconceptions, oversimplifications, or unsafe experiment suggestions.
@@ -100,10 +101,23 @@ LESSON MATERIAL:
         return 1
 
     candidates = result.get("candidates", [])
-    parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
-    report = "\n".join(part.get("text", "") for part in parts if part.get("text"))
-    if not report.strip():
-        print("Gemini returned no text. Check the model/API response in the Actions log.")
+    if not candidates:
+        print("Gemini returned no candidates; refusing to publish an empty review.")
+        return 1
+
+    candidate = candidates[0]
+    finish_reason = candidate.get("finishReason", "UNKNOWN")
+    parts = candidate.get("content", {}).get("parts", [])
+    report = "\n".join(part.get("text", "") for part in parts if part.get("text")).strip()
+
+    if finish_reason != "STOP":
+        print(f"Gemini review was incomplete (finishReason={finish_reason}); no artifact will be accepted.")
+        return 1
+    if len(report) < MIN_REPORT_CHARS:
+        print(
+            f"Gemini review was too short ({len(report)} characters; "
+            f"minimum {MIN_REPORT_CHARS}); no artifact will be accepted."
+        )
         return 1
 
     output = Path("gemini-review-report.md")
@@ -111,11 +125,11 @@ LESSON MATERIAL:
         "# Gemini lesson review\n\n"
         f"- Model: {MODEL}\n"
         "- Status: AI-assisted review; expert approval still required.\n\n"
-        + report.strip()
+        + report
         + "\n",
         encoding="utf-8",
     )
-    print(f"Review report created: {output}")
+    print(f"Review report created: {output} ({len(report)} characters; finishReason={finish_reason})")
     return 0
 
 
