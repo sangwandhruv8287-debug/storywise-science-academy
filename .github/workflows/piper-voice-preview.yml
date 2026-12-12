@@ -1,6 +1,11 @@
 name: Build free Piper voice previews
 
 on:
+  push:
+    paths:
+      - "automation/build_piper_narration.py"
+      - "lessons/class-09/mixtures-separation/narration/**"
+      - ".github/workflows/piper-voice-preview.yml"
   workflow_dispatch:
     inputs:
       confirm:
@@ -14,7 +19,7 @@ permissions:
 
 jobs:
   piper-preview:
-    if: ${{ inputs.confirm == true }}
+    if: ${{ github.event_name == 'push' || inputs.confirm == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
