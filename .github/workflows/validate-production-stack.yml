@@ -1,0 +1,115 @@
+name: Validate open-source video production stack
+
+on:
+  push:
+    paths:
+      - "production-system/tool-integrations.md"
+      - "production/hyperframes/**"
+      - "production-system/**"
+      - ".github/workflows/validate-production-stack.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Storywise project
+        uses: actions/checkout@v4
+
+      - name: Install system media dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version | head -n 2
+          ffprobe -version | head -n 2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Checkout upstream HyperFrames
+        uses: actions/checkout@v4
+        with:
+          repository: heygen-com/hyperframes
+          path: build/upstream/hyperframes
+
+      - name: Install and render HyperFrames smoke test
+        working-directory: build/upstream/hyperframes
+        run: |
+          node --version
+          npm view hyperframes version
+          npx --yes hyperframes --help
+          npx --yes hyperframes init ../../hyperframes-smoke
+          cd ../../hyperframes-smoke
+          npx --yes hyperframes lint
+          npx --yes hyperframes render
+          test -n "$(find . -type f -name '*.mp4' -print -quit)"
+
+      - name: Checkout FFmpeg Skill
+        uses: actions/checkout@v4
+        with:
+          repository: kajisho5/ffmpeg-skill
+          path: build/upstream/ffmpeg-skill
+
+      - name: Test FFmpeg Skill contract and executable tooling
+        run: |
+          cd build/upstream/ffmpeg-skill
+          python3 scripts/_contract.py --json > ../../ffmpeg-contract.json
+          python3 tests/test_contract.py
+          python3 scripts/probe.py --help
+          python3 scripts/fit.py --help
+          cd ../../..
+          mkdir -p build/ffmpeg-smoke
+          ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc=size=640x360:rate=15 -f lavfi -i sine=frequency=440:duration=3 -t 3 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest build/ffmpeg-smoke/input.mp4
+          ffmpeg -hide_banner -loglevel error -i build/ffmpeg-smoke/input.mp4 -vf "scale=854:480,setsar=1" -c:v libx264 -c:a aac -movflags +faststart build/ffmpeg-smoke/output.mp4
+          ffprobe -v error -show_entries format=duration -show_entries stream=codec_name,width,height -of json build/ffmpeg-smoke/output.mp4 > build/ffmpeg-smoke/probe.json
+          cat build/ffmpeg-smoke/probe.json
+
+      - name: Checkout Motion Skills
+        uses: actions/checkout@v4
+        with:
+          repository: iart-ai/motion-skills
+          ref: master
+          path: build/upstream/motion-skills
+
+      - name: Validate relevant Motion Skills packs
+        run: |
+          find build/upstream/motion-skills -iname 'SKILL.md' -print
+          test -d build/upstream/motion-skills/skills
+          grep -Ril "explainer" build/upstream/motion-skills/skills | head -n 10
+          grep -Ril "animation" build/upstream/motion-skills/skills | head -n 10
+
+      - name: Checkout Three.js Skills
+        uses: actions/checkout@v4
+        with:
+          repository: full-stack-skills/threejs-skills
+          path: build/upstream/threejs-skills
+
+      - name: Validate Three.js animation references
+        run: |
+          test -d build/upstream/threejs-skills
+          find build/upstream/threejs-skills -iname 'SKILL.md' -print
+          grep -Ril "animation" build/upstream/threejs-skills | head -n 10
+          grep -Ril "camera" build/upstream/threejs-skills | head -n 10
+
+      - name: Upload validation report and sample render
+        uses: actions/upload-artifact@v4
+        with:
+          name: storywise-production-stack-smoke-test
+          path: |
+            build/hyperframes-smoke/
+            build/ffmpeg-smoke/
+            build/ffmpeg-contract.json
+          if-no-files-found: warn
+          retention-days: 14
