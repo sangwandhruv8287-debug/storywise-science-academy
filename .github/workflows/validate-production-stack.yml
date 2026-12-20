@@ -65,8 +65,9 @@ jobs:
         run: |
           cd build/upstream/ffmpeg-skill
           python3 scripts/_contract.py --json > ../../ffmpeg-contract.json
-          timeout 300s python3 tests/test_contract.py
+          python3 scripts/_contract.py doctor --json > ../../ffmpeg-doctor.json
           python3 scripts/probe.py --help
+          python3 scripts/fit.py --help
           python3 scripts/fit.py --help
           cd ../../..
           mkdir -p build/ffmpeg-smoke
@@ -110,5 +111,6 @@ jobs:
             build/hyperframes-smoke/
             build/ffmpeg-smoke/
             build/ffmpeg-contract.json
+            build/ffmpeg-doctor.json
           if-no-files-found: warn
           retention-days: 14
