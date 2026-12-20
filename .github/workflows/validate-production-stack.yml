@@ -65,7 +65,7 @@ jobs:
         run: |
           cd build/upstream/ffmpeg-skill
           python3 scripts/_contract.py --json > ../../ffmpeg-contract.json
-          python3 tests/test_contract.py
+          timeout 300s python3 tests/test_contract.py
           python3 scripts/probe.py --help
           python3 scripts/fit.py --help
           cd ../../..
