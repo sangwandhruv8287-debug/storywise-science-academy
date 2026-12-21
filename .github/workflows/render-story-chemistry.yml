@@ -4,7 +4,7 @@ on:
   push:
     paths:
       - "automation/manim_story_episode.py"
-      - "automation/build_dialogue_narration.py"
+      - "automation/build_mithi_narration.py"
       - "lessons/class-09/mixtures-separation/story-dialogue/**"
       - "requirements-render.txt"
       - ".github/workflows/render-story-chemistry.yml"
@@ -16,25 +16,27 @@ permissions:
 jobs:
   render-story-episode:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         name: Check out Storywise project
-      - name: Install media and animation dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg espeak-ng libcairo2-dev libpango1.0-dev pkg-config python3-dev build-essential
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install Manim
+      - name: Install media and neural voice dependencies
         run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev pkg-config python3-dev build-essential
           python -m pip install --upgrade pip
+          python -m pip install "torch>=2.4" "transformers>=5.0" "safetensors>=0.4" "sentencepiece>=0.2" "numpy>=1.26" "soundfile>=0.12" "misaki[en]>=0.9.4" "espeakng-loader>=0.2.4" "phonemizer-fork>=3.3.2" "spacy>=3.8" "num2words>=0.5" huggingface_hub
+          python -m spacy download en_core_web_sm
           python -m pip install -r requirements-render.txt
-      - name: Build multi-speaker English and Hindi scratch dialogue
+      - name: Download Mithi v2 Flash open model
+        run: hf download Oomni/mithi-v2-flash --local-dir build/mithi-v2-flash
+      - name: Build natural multi-speaker English and Hindi narration
         run: |
-          python automation/build_dialogue_narration.py --input lessons/class-09/mixtures-separation/story-dialogue/en.json --output build/narration/en
-          python automation/build_dialogue_narration.py --input lessons/class-09/mixtures-separation/story-dialogue/hi.json --output build/narration/hi
+          python automation/build_mithi_narration.py --input lessons/class-09/mixtures-separation/story-dialogue/en.json --output build/narration/en --model-dir build/mithi-v2-flash
+          python automation/build_mithi_narration.py --input lessons/class-09/mixtures-separation/story-dialogue/hi.json --output build/narration/hi --model-dir build/mithi-v2-flash
       - name: Render English character-led episode
         env:
           STORYWISE_LANG: en
@@ -43,10 +45,10 @@ jobs:
         env:
           STORYWISE_LANG: hi
         run: manim --resolution 1280,720 --fps 24 --media_dir build/media/hi automation/manim_story_episode.py GreatMixtureMystery
-      - name: Mux narration and captions
+      - name: Mux neural narration and captions
         run: |
-          ffmpeg -y -i build/media/en/videos/manim_story_episode/720p24/GreatMixtureMystery.mp4 -i build/narration/en/narration.wav -i build/narration/en/captions.srt -map 0:v:0 -map 1:a:0 -map 2:0 -c:v copy -c:a aac -b:a 160k -c:s mov_text -shortest build/storywise-great-mixture-mystery-en.mp4
-          ffmpeg -y -i build/media/hi/videos/manim_story_episode/720p24/GreatMixtureMystery.mp4 -i build/narration/hi/narration.wav -i build/narration/hi/captions.srt -map 0:v:0 -map 1:a:0 -map 2:0 -c:v copy -c:a aac -b:a 160k -c:s mov_text -shortest build/storywise-great-mixture-mystery-hi.mp4
+          ffmpeg -y -i build/media/en/videos/manim_story_episode/720p24/GreatMixtureMystery.mp4 -i build/narration/en/narration.wav -i build/narration/en/captions.srt -map 0:v:0 -map 1:a:0 -map 2:0 -c:v copy -c:a aac -b:a 192k -c:s mov_text -shortest build/storywise-great-mixture-mystery-en.mp4
+          ffmpeg -y -i build/media/hi/videos/manim_story_episode/720p24/GreatMixtureMystery.mp4 -i build/narration/hi/narration.wav -i build/narration/hi/captions.srt -map 0:v:0 -map 1:a:0 -map 2:0 -c:v copy -c:a aac -b:a 192k -c:s mov_text -shortest build/storywise-great-mixture-mystery-hi.mp4
       - name: Verify video, audio, captions and target duration
         run: |
           for f in en hi; do
@@ -57,10 +59,10 @@ jobs:
             test "$(ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 "$v")" = "audio"
             test "$(ffprobe -v error -select_streams s -show_entries stream=codec_type -of csv=p=0 "$v")" = "subtitle"
           done
-      - name: Upload bilingual story episode
+      - name: Upload bilingual neural-voice episode
         uses: actions/upload-artifact@v4
         with:
-          name: storywise-great-mixture-mystery-story-prototype
+          name: storywise-great-mixture-mystery-mithi-voice-prototype
           path: |
             build/storywise-great-mixture-mystery-en.mp4
             build/storywise-great-mixture-mystery-hi.mp4
