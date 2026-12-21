@@ -1,0 +1,224 @@
+{
+  "language": "en",
+  "target_scene_seconds": 22,
+  "speakers": {
+    "Dhruv": {
+      "voice": "en-us+m3",
+      "speed": 155,
+      "pitch": 62
+    },
+    "Diya": {
+      "voice": "en-us+f3",
+      "speed": 148,
+      "pitch": 68
+    },
+    "Professor Meera": {
+      "voice": "en-us+f4",
+      "speed": 140,
+      "pitch": 55
+    },
+    "SciBot": {
+      "voice": "en-us+m2",
+      "speed": 165,
+      "pitch": 78
+    }
+  },
+  "scenes": [
+    {
+      "id": "01",
+      "title": "THE GREAT MIXTURE MYSTERY",
+      "lines": [
+        [
+          "Dhruv",
+          "Easy! One super-filter. Four mixtures. Problem solved!"
+        ],
+        [
+          "Diya",
+          "Really? Even milk and salt water?"
+        ],
+        [
+          "SciBot",
+          "Warning! Confidence: one hundred percent. Evidence: zero."
+        ],
+        [
+          "Professor Meera",
+          "Before we test it, look carefully. What might be inside each jar?"
+        ],
+        [
+          "Dhruv",
+          "Your turn! Can one filter separate every mixture? Yes or no? Think before we begin."
+        ]
+      ],
+      "pause": 3
+    },
+    {
+      "id": "02",
+      "title": "THE MUDDY WATER TEST",
+      "lines": [
+        [
+          "Dhruv",
+          "Ha! The mud is staying on the filter. My super-filter works!"
+        ],
+        [
+          "Diya",
+          "For this mixture. Look at the muddy particles. Are they dissolved?"
+        ],
+        [
+          "Professor Meera",
+          "Many mud particles do not dissolve. Filter paper traps many of these larger particles. This kind of mixture is a suspension."
+        ],
+        [
+          "SciBot",
+          "Particles caught. Ego inflated."
+        ]
+      ],
+      "pause": 2
+    },
+    {
+      "id": "03",
+      "title": "THE SALT WATER TWIST",
+      "lines": [
+        [
+          "Dhruv",
+          "Wait! The salt disappeared. Did it escape?"
+        ],
+        [
+          "Diya",
+          "It dissolved in the water. Ordinary filter paper cannot catch dissolved salt."
+        ],
+        [
+          "Professor Meera",
+          "Salt water is a solution. Its dissolved particles pass through the filter with the water."
+        ],
+        [
+          "SciBot",
+          "Super-filter defeated by invisible science!"
+        ],
+        [
+          "Dhruv",
+          "Quick prediction. Will the liquid collected below still contain salt? Pause and decide."
+        ]
+      ],
+      "pause": 3
+    },
+    {
+      "id": "04",
+      "title": "TWO GOALS, TWO METHODS",
+      "lines": [
+        [
+          "Diya",
+          "Suppose we want only the salt. What should we do?"
+        ],
+        [
+          "Dhruv",
+          "Evaporation! The water leaves as vapour and the salt stays behind."
+        ],
+        [
+          "Professor Meera",
+          "Correct. But if we also want the water back, distillation cools the vapour and condenses it into liquid."
+        ],
+        [
+          "SciBot",
+          "Two goals. Two plans. Approved!"
+        ],
+        [
+          "Professor Meera",
+          "Heating demonstrations must be done only with a teacher in a proper laboratory."
+        ]
+      ],
+      "pause": 3
+    },
+    {
+      "id": "05",
+      "title": "THE MILK LIGHT MYSTERY",
+      "lines": [
+        [
+          "Dhruv",
+          "Is milk a solution too?"
+        ],
+        [
+          "Diya",
+          "Not a true solution. Milk is an emulsion-type colloid."
+        ],
+        [
+          "Professor Meera",
+          "Colloidal particles scatter light. When the beam becomes visible, we are seeing the Tyndall effect."
+        ],
+        [
+          "SciBot",
+          "The light was scattered, not swallowed!"
+        ]
+      ],
+      "pause": 2
+    },
+    {
+      "id": "06",
+      "title": "THE SECRET COLOURS",
+      "lines": [
+        [
+          "Diya",
+          "Some inks contain more than one dye. Let's investigate the colours."
+        ],
+        [
+          "Professor Meera",
+          "In paper chromatography, solvent travels up the paper. Different dyes can move at different rates and form separate bands."
+        ],
+        [
+          "SciBot",
+          "A colourful fingerprint! But not every ink separates visibly."
+        ],
+        [
+          "Dhruv",
+          "And the ink spot starts above the solvent level. Got it!"
+        ]
+      ],
+      "pause": 2
+    },
+    {
+      "id": "07",
+      "title": "YOU ARE THE SCIENCE FAIR CAPTAIN",
+      "lines": [
+        [
+          "Diya",
+          "Your turn, team captain. Muddy water: which method? Pause and choose."
+        ],
+        [
+          "Dhruv",
+          "Only salt from salt water: what is your answer?"
+        ],
+        [
+          "Professor Meera",
+          "To recover a suitable dissolved solid, evaporation can work. To recover both salt and water, choose distillation."
+        ],
+        [
+          "SciBot",
+          "You solved the mystery!"
+        ]
+      ],
+      "pause": 3
+    },
+    {
+      "id": "08",
+      "title": "THE REAL SUPERPOWER",
+      "lines": [
+        [
+          "Dhruv",
+          "So... one super-filter cannot separate every mixture."
+        ],
+        [
+          "Diya",
+          "Exactly. The real trick is asking the right question."
+        ],
+        [
+          "Professor Meera",
+          "What is mixed, and what do we want to separate or recover?"
+        ],
+        [
+          "SciBot",
+          "That is the real superpower. Science Fair saved!"
+        ]
+      ],
+      "pause": 2
+    }
+  ]
+}
