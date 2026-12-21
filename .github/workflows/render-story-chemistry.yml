@@ -38,15 +38,15 @@ jobs:
       - name: Render English character-led episode
         env:
           STORYWISE_LANG: en
-        run: manim -qh --media_dir build/media/en automation/manim_story_episode.py GreatMixtureMystery
+        run: manim --resolution 1280,720 --fps 24 --media_dir build/media/en automation/manim_story_episode.py GreatMixtureMystery
       - name: Render Hindi character-led episode
         env:
           STORYWISE_LANG: hi
-        run: manim -qh --media_dir build/media/hi automation/manim_story_episode.py GreatMixtureMystery
+        run: manim --resolution 1280,720 --fps 24 --media_dir build/media/hi automation/manim_story_episode.py GreatMixtureMystery
       - name: Mux narration and captions
         run: |
-          ffmpeg -y -i build/media/en/videos/manim_story_episode/720p30/GreatMixtureMystery.mp4 -i build/narration/en/narration.wav -i build/narration/en/captions.srt -map 0:v:0 -map 1:a:0 -map 2:0 -c:v copy -c:a aac -b:a 160k -c:s mov_text -shortest build/storywise-great-mixture-mystery-en.mp4
-          ffmpeg -y -i build/media/hi/videos/manim_story_episode/720p30/GreatMixtureMystery.mp4 -i build/narration/hi/narration.wav -i build/narration/hi/captions.srt -map 0:v:0 -map 1:a:0 -map 2:0 -c:v copy -c:a aac -b:a 160k -c:s mov_text -shortest build/storywise-great-mixture-mystery-hi.mp4
+          ffmpeg -y -i build/media/en/videos/manim_story_episode/720p24/GreatMixtureMystery.mp4 -i build/narration/en/narration.wav -i build/narration/en/captions.srt -map 0:v:0 -map 1:a:0 -map 2:0 -c:v copy -c:a aac -b:a 160k -c:s mov_text -shortest build/storywise-great-mixture-mystery-en.mp4
+          ffmpeg -y -i build/media/hi/videos/manim_story_episode/720p24/GreatMixtureMystery.mp4 -i build/narration/hi/narration.wav -i build/narration/hi/captions.srt -map 0:v:0 -map 1:a:0 -map 2:0 -c:v copy -c:a aac -b:a 160k -c:s mov_text -shortest build/storywise-great-mixture-mystery-hi.mp4
       - name: Verify video, audio, captions and target duration
         run: |
           for f in en hi; do
