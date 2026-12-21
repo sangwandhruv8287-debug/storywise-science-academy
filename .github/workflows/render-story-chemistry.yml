@@ -1,0 +1,69 @@
+name: Render character-led bilingual chemistry episode
+
+on:
+  push:
+    paths:
+      - "automation/manim_story_episode.py"
+      - "automation/build_dialogue_narration.py"
+      - "lessons/class-09/mixtures-separation/story-dialogue/**"
+      - "requirements-render.txt"
+      - ".github/workflows/render-story-chemistry.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render-story-episode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        name: Check out Storywise project
+      - name: Install media and animation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng libcairo2-dev libpango1.0-dev pkg-config python3-dev build-essential
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Manim
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-render.txt
+      - name: Build multi-speaker English and Hindi scratch dialogue
+        run: |
+          python automation/build_dialogue_narration.py --input lessons/class-09/mixtures-separation/story-dialogue/en.json --output build/narration/en
+          python automation/build_dialogue_narration.py --input lessons/class-09/mixtures-separation/story-dialogue/hi.json --output build/narration/hi
+      - name: Render English character-led episode
+        env:
+          STORYWISE_LANG: en
+        run: manim -qh --media_dir build/media/en automation/manim_story_episode.py GreatMixtureMystery
+      - name: Render Hindi character-led episode
+        env:
+          STORYWISE_LANG: hi
+        run: manim -qh --media_dir build/media/hi automation/manim_story_episode.py GreatMixtureMystery
+      - name: Mux narration and captions
+        run: |
+          ffmpeg -y -i build/media/en/videos/manim_story_episode/720p30/GreatMixtureMystery.mp4 -i build/narration/en/narration.wav -i build/narration/en/captions.srt -map 0:v:0 -map 1:a:0 -map 2:0 -c:v copy -c:a aac -b:a 160k -c:s mov_text -shortest build/storywise-great-mixture-mystery-en.mp4
+          ffmpeg -y -i build/media/hi/videos/manim_story_episode/720p30/GreatMixtureMystery.mp4 -i build/narration/hi/narration.wav -i build/narration/hi/captions.srt -map 0:v:0 -map 1:a:0 -map 2:0 -c:v copy -c:a aac -b:a 160k -c:s mov_text -shortest build/storywise-great-mixture-mystery-hi.mp4
+      - name: Verify video, audio, captions and target duration
+        run: |
+          for f in en hi; do
+            v="build/storywise-great-mixture-mystery-${f}.mp4"
+            test -s "$v"
+            duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$v")
+            awk -v d="$duration" 'BEGIN { if (d < 170 || d > 310) exit 1 }'
+            test "$(ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 "$v")" = "audio"
+            test "$(ffprobe -v error -select_streams s -show_entries stream=codec_type -of csv=p=0 "$v")" = "subtitle"
+          done
+      - name: Upload bilingual story episode
+        uses: actions/upload-artifact@v4
+        with:
+          name: storywise-great-mixture-mystery-story-prototype
+          path: |
+            build/storywise-great-mixture-mystery-en.mp4
+            build/storywise-great-mixture-mystery-hi.mp4
+            build/narration/
+          if-no-files-found: error
+          retention-days: 14
