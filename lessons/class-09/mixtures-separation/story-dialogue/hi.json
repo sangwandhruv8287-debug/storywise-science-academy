@@ -3,24 +3,16 @@
   "target_scene_seconds": 22,
   "speakers": {
     "Dhruv": {
-      "voice": "hi",
-      "speed": 145,
-      "pitch": 68
+      "mithi_voice": "satvik"
     },
     "Diya": {
-      "voice": "hi",
-      "speed": 140,
-      "pitch": 78
+      "mithi_voice": "charvi"
     },
     "Professor Meera": {
-      "voice": "hi",
-      "speed": 132,
-      "pitch": 58
+      "mithi_voice": "vaidehi"
     },
     "SciBot": {
-      "voice": "hi",
-      "speed": 155,
-      "pitch": 85
+      "mithi_voice": "anirban"
     }
   },
   "scenes": [
