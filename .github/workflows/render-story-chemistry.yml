@@ -28,8 +28,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev pkg-config python3-dev build-essential
           python -m pip install --upgrade pip
-          python -m pip install "torch>=2.4" "transformers>=5.0" "safetensors>=0.4" "sentencepiece>=0.2" "numpy>=1.26" "soundfile>=0.12" "misaki[en]>=0.9.4" "espeakng-loader>=0.2.4" "phonemizer-fork>=3.3.2" "spacy>=3.8" "num2words>=0.5" huggingface_hub
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.6,<2.16"
+          python -m pip install "torch>=2.6,<2.16" "transformers>=5.0" "safetensors>=0.4" "sentencepiece>=0.2" "numpy>=1.26" "soundfile>=0.12" "misaki[en]>=0.9.4" "espeakng-loader>=0.2.4" "phonemizer-fork>=3.3.2" "spacy>=3.8" "num2words>=0.5" huggingface_hub
           python -m spacy download en_core_web_sm
+          python -c "import torch, transformers, spacy, misaki.en; assert hasattr(torch.jit, 'script'), 'torch.jit.script missing'; print('Verified:', torch.__version__, transformers.__version__)"
           python -m pip install -r requirements-render.txt
       - name: Download Mithi v2 Flash open model
         run: hf download Oomni/mithi-v2-flash --local-dir build/mithi-v2-flash
