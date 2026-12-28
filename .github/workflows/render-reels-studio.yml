@@ -1,0 +1,175 @@
+name: Render Vertical 9:16 Reels Studio
+
+on:
+  push:
+    branches:
+      - reels-studio-development
+    paths:
+      - "reels-studio/**"
+      - ".github/workflows/render-reels-studio.yml"
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "Episode ID inside reels-studio/episodes/"
+        required: true
+        type: string
+        default: "mixtures-reel-01"
+      language:
+        description: "Narration language edition"
+        required: true
+        type: choice
+        options:
+          - both
+          - en
+          - hi
+        default: both
+      engine:
+        description: "Visual rendering engine"
+        required: true
+        type: choice
+        options:
+          - manim
+          - playwright
+          - remotion
+          - all
+        default: manim
+      tts:
+        description: "Voice synthesis engine (free/open-source)"
+        required: true
+        type: choice
+        options:
+          - piper
+          - mithi
+          - silent
+        default: piper
+      include_blender_3d:
+        description: "Generate lightweight Blender 3D chemistry overlay (PNG + GLB)"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  render-reels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      EPISODE: ${{ inputs.episode || 'mixtures-reel-01' }}
+      LANGUAGE: ${{ inputs.language || 'both' }}
+      ENGINE: ${{ inputs.engine || 'playwright' }}
+      TTS: ${{ inputs.tts || 'silent' }}
+      INCLUDE_BLENDER: ${{ github.event_name == 'workflow_dispatch' && inputs.include_blender_3d || true }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js 22 (for Remotion)
+        if: ${{ (inputs.engine || 'playwright') == 'remotion' || (inputs.engine || 'playwright') == 'all' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install system media, font, and optional Blender dependencies
+        run: |
+          sudo apt-get update
+          PKGS="ffmpeg libcairo2-dev libpango1.0-dev pkg-config python3-dev build-essential fonts-noto-core fonts-dejavu-core curl"
+          if [ "$INCLUDE_BLENDER" = "true" ]; then
+            PKGS="$PKGS blender python3-numpy"
+          fi
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends $PKGS
+          ffmpeg -version | head -n 1
+
+      - name: Install Python production dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "numpy>=1.26" "soundfile>=0.12" "pyyaml>=6.0" "pillow>=10.0"
+          if [ "$ENGINE" = "manim" ] || [ "$ENGINE" = "all" ]; then
+            python -m pip install -r requirements-render.txt
+          fi
+          if [ "$ENGINE" = "playwright" ] || [ "$ENGINE" = "all" ]; then
+            python -m pip install playwright
+            python -m playwright install chromium
+            python -m playwright install-deps chromium
+          fi
+          if [ "$TTS" = "piper" ]; then
+            python -m pip install piper-tts
+          fi
+          if [ "$TTS" = "mithi" ]; then
+            python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.6,<2.16"
+            python -m pip install "torch>=2.6,<2.16" "transformers>=5.0" "safetensors>=0.4" "sentencepiece>=0.2" "misaki[en]>=0.9.4" "espeakng-loader>=0.2.4" "phonemizer-fork>=3.3.2" "spacy>=3.8" "num2words>=0.5" huggingface_hub
+            python -m spacy download en_core_web_sm
+          fi
+
+      - name: Install Remotion dependencies (if selected)
+        if: ${{ (inputs.engine || 'playwright') == 'remotion' || (inputs.engine || 'playwright') == 'all' }}
+        working-directory: reels-studio/templates/remotion
+        run: npm install --no-audit --no-fund
+
+      - name: Download voice models (if needed)
+        run: |
+          if [ "$TTS" = "piper" ]; then
+            mkdir -p "$HOME/.cache/storywise-voices"
+            curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium/hi_IN-pratham-medium.onnx" -o "$HOME/.cache/storywise-voices/hi_IN-pratham-medium.onnx"
+            curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium/hi_IN-pratham-medium.onnx.json" -o "$HOME/.cache/storywise-voices/hi_IN-pratham-medium.onnx.json"
+            curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx" -o "$HOME/.cache/storywise-voices/en_US-lessac-medium.onnx"
+            curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json" -o "$HOME/.cache/storywise-voices/en_US-lessac-medium.onnx.json"
+          elif [ "$TTS" = "mithi" ]; then
+            hf download Oomni/mithi-v2-flash --local-dir reels-studio/build/mithi-v2-flash
+          fi
+
+      - name: Generate lightweight Blender 3D overlay (optional)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.include_blender_3d || true }}
+        run: |
+          blender --background --python reels-studio/templates/blender/generate_chemistry_assets.py -- \
+            --asset h2o \
+            --output reels-studio/build/3d/h2o.png \
+            --glb reels-studio/build/3d/h2o.glb \
+            --size 512 --samples 16
+
+      - name: Render vertical 9:16 bilingual Reels
+        run: |
+          set -euo pipefail
+          if [ "$LANGUAGE" = "both" ]; then LANGS="en hi"; else LANGS="$LANGUAGE"; fi
+          if [ "$ENGINE" = "all" ]; then ENGINES="manim playwright remotion"; else ENGINES="$ENGINE"; fi
+
+          EXTRA=""
+          if [ "$INCLUDE_BLENDER" = "true" ] && [ -f reels-studio/build/3d/h2o.png ]; then
+            EXTRA="$EXTRA --blender-overlay reels-studio/build/3d/h2o.png"
+          fi
+          if [ "$TTS" = "mithi" ]; then
+            EXTRA="$EXTRA --mithi-model-dir reels-studio/build/mithi-v2-flash"
+          fi
+
+          for eng in $ENGINES; do
+            for lang in $LANGS; do
+              echo "=== Rendering $EPISODE [$eng / $lang / tts=$TTS] ==="
+              python3 reels-studio/scripts/render_reel.py \
+                --episode "$EPISODE" \
+                --lang "$lang" \
+                --engine "$eng" \
+                --tts "$TTS" \
+                $EXTRA
+            done
+          done
+
+      - name: Upload vertical MP4s, covers, captions, and QA reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: storywise-reels-${{ inputs.episode || 'mixtures-reel-01' }}-${{ inputs.engine || 'playwright' }}
+          path: |
+            reels-studio/build/**/storywise-*.mp4
+            reels-studio/build/**/cover-*.png
+            reels-studio/build/**/qa-report.json
+            reels-studio/build/**/narration/captions.srt
+            reels-studio/build/**/narration/captions.ass
+            reels-studio/build/3d/
+          if-no-files-found: error
+          retention-days: 14

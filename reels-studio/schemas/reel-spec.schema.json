@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://storywise-science-academy/schemas/reel-spec.schema.json",
+  "title": "Storywise Bilingual Vertical Reel Spec",
+  "type": "object",
+  "required": ["episode_id", "language", "title", "hook", "scenes", "quiz", "cta"],
+  "properties": {
+    "episode_id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "language": { "type": "string", "enum": ["en", "hi"] },
+    "series": { "type": "string" },
+    "class_level": { "type": "string" },
+    "subject": { "type": "string" },
+    "title": { "type": "string" },
+    "hook": { "type": "string" },
+    "badge": { "type": "string" },
+    "cta": { "type": "string" },
+    "scenes": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "headline", "speaker", "narration", "caption"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": {
+            "type": "string",
+            "enum": ["hook", "experiment", "compare", "concept", "quiz", "cta"]
+          },
+          "headline": { "type": "string" },
+          "subtext": { "type": "string" },
+          "speaker": { "type": "string" },
+          "narration": { "type": "string" },
+          "caption": { "type": "string" },
+          "visual_tag": { "type": "string" },
+          "accent": { "type": "string" },
+          "pause_after_s": { "type": "number", "minimum": 0, "maximum": 5 },
+          "formula": { "type": "string" },
+          "bullets": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "quiz": {
+      "type": "object",
+      "required": ["question", "options", "correct_index", "explanation"],
+      "properties": {
+        "question": { "type": "string" },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": { "type": "string" }
+        },
+        "correct_index": { "type": "integer", "minimum": 0 },
+        "explanation": { "type": "string" }
+      }
+    }
+  }
+}

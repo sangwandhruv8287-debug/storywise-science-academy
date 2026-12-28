@@ -1,0 +1,68 @@
+{
+  "studio": "Storywise Science Academy — Reels Studio",
+  "version": "1.0.0",
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "aspect_ratio": "9:16",
+    "codec": "libx264",
+    "pix_fmt": "yuv420p",
+    "crf": 22,
+    "preset": "medium",
+    "movflags": "+faststart"
+  },
+  "audio": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "codec": "aac",
+    "bitrate": "192k",
+    "target_lufs": -14,
+    "true_peak_db": -1.5,
+    "lra": 11
+  },
+  "safe_zone_px": {
+    "top": 220,
+    "bottom": 340,
+    "left": 70,
+    "right": 130
+  },
+  "brand": {
+    "navy": "#10243A",
+    "navy_dark": "#0A1828",
+    "panel": "#17324F",
+    "white": "#F4F7FB",
+    "muted": "#B8C7D9",
+    "gold": "#F5C451",
+    "cyan": "#55C8D8",
+    "green": "#67C587",
+    "purple": "#9B83D5",
+    "coral": "#F27D72",
+    "mud": "#9A7048",
+    "skin": "#F2C6A0"
+  },
+  "fonts": {
+    "en": {
+      "primary": "Noto Sans",
+      "mono": "Noto Sans Mono",
+      "caption_size": 54,
+      "title_size": 68
+    },
+    "hi": {
+      "primary": "Noto Sans Devanagari",
+      "mono": "Noto Sans Mono",
+      "caption_size": 56,
+      "title_size": 66
+    }
+  },
+  "speakers": {
+    "Dhruv": { "color": "#F5C451", "mithi_voice": "satvik" },
+    "Diya": { "color": "#55C8D8", "mithi_voice": "charvi" },
+    "Professor Meera": { "color": "#67C587", "mithi_voice": "vaidehi" },
+    "SciBot": { "color": "#9B83D5", "mithi_voice": "anirban" }
+  },
+  "default_piper_models": {
+    "en": "en_US-lessac-medium.onnx",
+    "hi": "hi_IN-pratham-medium.onnx"
+  }
+}

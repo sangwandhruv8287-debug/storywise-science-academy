@@ -1,0 +1,19 @@
+# Rendered media & temp build outputs stay out of Git history
+build/
+out/
+dist/
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.m4a
+*.onnx
+*.onnx.json
+*.glb
+*.blend1
+node_modules/
+.remotion/
+__pycache__/
+*.pyc
+.DS_Store

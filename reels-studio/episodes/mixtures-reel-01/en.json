@@ -1,0 +1,101 @@
+{
+  "episode_id": "mixtures-reel-01",
+  "language": "en",
+  "series": "Storywise Science Academy",
+  "class_level": "Class 9 Chemistry",
+  "subject": "Chemistry",
+  "title": "One Filter for EVERY Mixture?",
+  "hook": "Can ONE filter separate muddy water, salt water, and milk?",
+  "badge": "CLASS 9 • MIXTURES",
+  "cta": "Follow Storywise for daily 60-second science!",
+  "scenes": [
+    {
+      "id": "01",
+      "kind": "hook",
+      "headline": "ONE FILTER = ALL?",
+      "subtext": "Muddy water • Salt water • Milk",
+      "speaker": "Dhruv",
+      "narration": "Can one super filter separate muddy water, salt water, and milk? Let's test it!",
+      "caption": "Can ONE filter separate muddy water, salt water, and milk?",
+      "visual_tag": "jars",
+      "accent": "#F5C451",
+      "pause_after_s": 0.4,
+      "bullets": ["Muddy water", "Salt water", "Milk"]
+    },
+    {
+      "id": "02",
+      "kind": "experiment",
+      "headline": "MUDDY WATER",
+      "subtext": "Suspension — large insoluble particles",
+      "speaker": "Professor Meera",
+      "narration": "Mud particles do not dissolve in water. Filter paper traps them easily. That is a suspension.",
+      "caption": "Mud doesn't dissolve → Filter paper traps it (Suspension)",
+      "visual_tag": "filter_mud",
+      "accent": "#67C587",
+      "pause_after_s": 0.4,
+      "formula": "Suspension → Filtration",
+      "bullets": ["Large particles", "Do not dissolve", "Trapped by filter"]
+    },
+    {
+      "id": "03",
+      "kind": "compare",
+      "headline": "SALT WATER",
+      "subtext": "Solution — dissolved ions slip through",
+      "speaker": "Diya",
+      "narration": "Salt dissolves completely! Ordinary filter paper cannot stop it. Use evaporation to get salt back, or distillation to keep the water too.",
+      "caption": "Salt dissolves → Slips through! Use evaporation or distillation.",
+      "visual_tag": "evaporation",
+      "accent": "#55C8D8",
+      "pause_after_s": 0.4,
+      "formula": "Solution → Evaporation / Distillation",
+      "bullets": ["Uniform mixture", "Passes through filter", "Evaporate to recover salt"]
+    },
+    {
+      "id": "04",
+      "kind": "concept",
+      "headline": "MILK (COLLOID)",
+      "subtext": "Tyndall Effect — scatters a light beam",
+      "speaker": "SciBot",
+      "narration": "Milk is a colloid. Tiny droplets stay floating and scatter light, making a beam visible. That is the Tyndall effect!",
+      "caption": "Milk is a colloid → Scatters light (Tyndall Effect)",
+      "visual_tag": "tyndall",
+      "accent": "#9B83D5",
+      "pause_after_s": 0.4,
+      "formula": "Colloid → Tyndall Effect",
+      "bullets": ["Tiny suspended droplets", "Do not settle quickly", "Light beam becomes visible"]
+    },
+    {
+      "id": "05",
+      "kind": "quiz",
+      "headline": "QUICK QUIZ!",
+      "subtext": "Want BOTH salt AND clean water back?",
+      "speaker": "Dhruv",
+      "narration": "Quick quiz! To recover both salt and pure water from salt water, which method wins: filtration, evaporation, or distillation?",
+      "caption": "Quiz: Want BOTH salt & water back? A, B, or C?",
+      "visual_tag": "quiz",
+      "accent": "#F5C451",
+      "pause_after_s": 1.2,
+      "bullets": ["A) Filtration", "B) Evaporation", "C) Distillation"]
+    },
+    {
+      "id": "06",
+      "kind": "cta",
+      "headline": "ANSWER: DISTILLATION!",
+      "subtext": "Boil → condense vapour → pure water + salt",
+      "speaker": "Professor Meera",
+      "narration": "Correct answer: distillation! Boiling separates the water vapour, and cooling turns it back into liquid water. Comment your score and follow for the next science mystery!",
+      "caption": "Answer: C) Distillation! Follow for daily Chemistry Reels.",
+      "visual_tag": "cta",
+      "accent": "#67C587",
+      "pause_after_s": 0.5,
+      "formula": "Distillation = Salt + Pure Water",
+      "bullets": ["Filtration → insoluble solids", "Evaporation → dissolved solid", "Distillation → solid + water"]
+    }
+  ],
+  "quiz": {
+    "question": "To recover BOTH salt AND water from salt water, use:",
+    "options": ["A) Filtration", "B) Evaporation", "C) Distillation"],
+    "correct_index": 2,
+    "explanation": "Distillation boils the water and condenses the vapour so you keep both salt and pure water."
+  }
+}
