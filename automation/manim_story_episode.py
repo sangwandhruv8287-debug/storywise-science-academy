@@ -1,9 +1,10 @@
-"""Animated 2D character-led chemistry episode prototype.
+""""Animated 2D character-led chemistry episode prototype.
 
 Original recurring cast, expressive silhouettes, scene-specific motion graphics,
 animated experiment props and dialogue-synchronised pacing. This remains a
 2D production upgrade; it is not represented as finished 3D animation.
 """
+import math
 import os
 import wave
 from pathlib import Path
@@ -11,7 +12,6 @@ from manim import *
 
 config.pixel_width = 1280
 config.pixel_height = 720
-config.frame_rate = 24
 
 NAVY = "#10243A"
 WHITE = "#F4F7FB"
@@ -68,10 +68,9 @@ def character(name, accent, role):
                          Line(LEFT*.015+UP*.05, RIGHT*.015+UP*.05, color="#34495E", stroke_width=2))
         face.add(glasses)
     if role == "SciBot":
-        eyes = VGroup(Dot(LEFT*.13+UP*.05, radius=.045, color=CYAN),
-                      Dot(RIGHT*.13+UP*.05, radius=.045, color=CYAN))
-        face.remove(eyes) if eyes in face else None
-        face.add(eyes)
+        bot_eyes = VGroup(Dot(LEFT*.13+UP*.05, radius=.045, color=CYAN),
+                          Dot(RIGHT*.13+UP*.05, radius=.045, color=CYAN))
+        face.add(bot_eyes)
     body = RoundedRectangle(width=.68, height=.82, corner_radius=.16,
                             stroke_color=accent, stroke_width=3,
                             fill_color=accent, fill_opacity=.95).next_to(face, DOWN, buff=.04)
@@ -207,13 +206,16 @@ class GreatMixtureMystery(Scene):
             self.play(GrowFromCenter(prop), FadeIn(cast, shift=UP*.18), run_time=.65)
             self.play(FadeIn(action, shift=UP*.08), run_time=.35)
 
-            # Dialogue-synchronised character reactions: a gentle alternating
-            # bounce keeps the cast alive without pretending to be lip-sync.
-            remaining = max(.2, hold - 1.45)
-            cycles = max(1, int(remaining // 4.0))
+            # Keep each animated scene aligned to its narration WAV duration.
+            # The intro takes 1.45s and the outro takes 0.22s. Each reaction
+            # cycle takes 0.44s; distribute the remaining time evenly without
+            # subtracting the reaction time twice or clipping long pauses.
+            remaining = max(0.0, hold - 1.45 - 0.22)
+            cycles = max(1, math.ceil(remaining / 4.0))
+            wait_per_cycle = max(0.0, remaining / cycles - 0.44)
             for cycle in range(cycles):
                 speaker = cast[cycle % len(cast)]
                 self.play(speaker.animate.shift(UP*.10), run_time=.22)
                 self.play(speaker.animate.shift(DOWN*.10), run_time=.22)
-                self.wait(max(.15, min(3.2, (remaining - .44*cycles) / cycles - .44)))
+                self.wait(wait_per_cycle)
             self.play(FadeOut(scene_group, shift=DOWN*.08), run_time=.22)
