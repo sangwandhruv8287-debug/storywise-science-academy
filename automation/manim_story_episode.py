@@ -12,6 +12,7 @@ from manim import *
 
 config.pixel_width = 1280
 config.pixel_height = 720
+config.frame_rate = 24
 
 NAVY = "#10243A"
 WHITE = "#F4F7FB"
